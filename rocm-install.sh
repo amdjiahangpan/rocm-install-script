@@ -5,16 +5,16 @@ if [[ "${ROCM_INSTALL_LIBRARY_MODE:-}" != 1 ]]; then
     set -euo pipefail
 fi
 
-SCRIPT_VERSION=4.1.0
-ROCM_VERSION=10.1.0
-ROCM_SERIES=10.1
-AMDGPU_RELEASE=31.60
-AMDGPU_BUILD_ID=31600000
+SCRIPT_VERSION=4.2.0
+ROCM_VERSION=10.2.0
+ROCM_SERIES=10.2
+AMDGPU_RELEASE=31.70
+AMDGPU_BUILD_ID=31700000
 ROCM_PACKAGES_ROOT=https://stable.repo.amd.com/rocm/core/packages
 ROCM_GPG_KEY_URL=https://stable.repo.amd.com/rocm/gpg/packages.gpg
 ROCM_GPU_LOOKUP_URL='https://rocm.docs.amd.com/en/latest/install/rocm.html?fam=all&w=compute&os=ubuntu&ubuntu-ver=24.04&i=runfile'
 ROCM_GPU_LOOKUP_ZH_URL='https://github.com/amdjiahangpan/hello-rocm/blob/master/docs/zh/00-environment/rocm-gpu-architecture-table.md'
-ROCM_RUNFILE_NAME=rocm-installer-10.1.0-5.run
+ROCM_RUNFILE_NAME=rocm-installer-10.2.0-5.run
 ROCM_RUNFILE_URL="https://stable.repo.amd.com/rocm/core/linux-installers/${ROCM_RUNFILE_NAME}"
 AMDGPU_REPOSITORY=https://repo.radeon.com/amdgpu/${AMDGPU_RELEASE}/ubuntu
 AMDGPU_GPG_KEY_URL=https://repo.radeon.com/rocm/rocm.gpg.key
@@ -58,8 +58,8 @@ gfx1152|ryzen
 gfx1153|ryzen
 gfx1103|ryzen'
 
-declare -A ROCM_101_ARTIFACT_RECORDS=()
-declare -A ROCM_101_OS_RECORDS=(
+declare -A ROCM_102_ARTIFACT_RECORDS=()
+declare -A ROCM_102_OS_RECORDS=(
     [ubuntu-24.04.5]='apt|ubuntu2404'
     [ubuntu-26.04.1]='apt|ubuntu2604'
 )
@@ -68,10 +68,10 @@ declare -A INSTALL_PLAN=()
 initialize_tables() {
     local gfx
 
-    ROCM_101_ARTIFACT_RECORDS=()
+    ROCM_102_ARTIFACT_RECORDS=()
     while IFS= read -r gfx || [[ -n "$gfx" ]]; do
         [[ -n "$gfx" ]] || continue
-        ROCM_101_ARTIFACT_RECORDS["$gfx"]=1
+        ROCM_102_ARTIFACT_RECORDS["$gfx"]=1
     done <<< "$ARTIFACT_DATA"
 }
 
@@ -119,14 +119,14 @@ normalize_os_key() {
 resolve_os_record() {
     local os_key=${1:-}
 
-    [[ $# -eq 1 && -n ${ROCM_101_OS_RECORDS[$os_key]+x} ]] || return 1
-    printf '%s\n' "${ROCM_101_OS_RECORDS[$os_key]}"
+    [[ $# -eq 1 && -n ${ROCM_102_OS_RECORDS[$os_key]+x} ]] || return 1
+    printf '%s\n' "${ROCM_102_OS_RECORDS[$os_key]}"
 }
 
 validate_artifact_gfx() {
     local gfx=${1:-}
 
-    [[ $# -eq 1 && -n ${ROCM_101_ARTIFACT_RECORDS[$gfx]+x} ]] || return 1
+    [[ $# -eq 1 && -n ${ROCM_102_ARTIFACT_RECORDS[$gfx]+x} ]] || return 1
 }
 
 normalize_records() {
@@ -1160,7 +1160,7 @@ runfile_installation_is_ready() {
 }
 
 all_supported_gfxes() {
-    printf '%s\n' "${!ROCM_101_ARTIFACT_RECORDS[@]}" | LC_ALL=C sort
+    printf '%s\n' "${!ROCM_102_ARTIFACT_RECORDS[@]}" | LC_ALL=C sort
 }
 
 runfile_reports_all_architectures() {
@@ -1739,7 +1739,7 @@ is_expected_rocm_link() {
 rocm_apt_package_candidates() {
     local gfx package
 
-    for gfx in "${!ROCM_101_ARTIFACT_RECORDS[@]}"; do
+    for gfx in "${!ROCM_102_ARTIFACT_RECORDS[@]}"; do
         package=$(resolve_package_name full "$gfx") || return $?
         printf '%s\n' "$package"
     done | LC_ALL=C sort -u
